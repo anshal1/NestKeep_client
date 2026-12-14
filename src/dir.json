@@ -1,0 +1,10 @@
+{
+  "directory": [
+    {
+      "path": "/home/n_anshal/Downloads/",
+      "ignore": [],
+      "is_dir": true
+    }
+  ],
+  "message": "Provide absolute paths"
+}
