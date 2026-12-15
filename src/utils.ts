@@ -8,7 +8,7 @@ interface LogMsg {
   message: string;
 }
 
-const write_log = false;
+const write_log = true;
 export async function log(message: LogMsg) {
   if (!write_log) return;
   const date = new Date();
