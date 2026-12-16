@@ -94,23 +94,26 @@ async function main() {
   if (!(await ping())) {
     throw new Error("Backup server is not running");
   }
+
   const dir = await read_dir_json();
+
   log({ message: "Backup creation started", type: "suc" });
   console.log("Backup creation started");
-  let que = [];
-  for (const dir_info of dir.directory) {
+
+  const batchSize = 3;
+
+  for (let i = 0; i < dir.directory.length; i += batchSize) {
     const start = Date.now();
-    if (que.length <= 3 && dir.directory.length > 3) {
-      que.push(read_path(dir_info));
-      continue;
-    } else {
-      que = [read_dir(dir_info)];
-    }
-    await Promise.allSettled(que);
+
+    const batch = dir.directory.slice(i, i + batchSize);
+
+    await Promise.allSettled(batch.map((dir_info) => read_path(dir_info)));
+
     console.log(`End: ${(Date.now() - start) / 1000}s`);
-    que = [];
   }
+
   log({ message: "Backup creation finished", type: "suc" });
   console.log("Backup creation finished");
 }
+
 main();
