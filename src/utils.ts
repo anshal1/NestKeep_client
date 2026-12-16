@@ -1,7 +1,9 @@
 import path from "path";
 import fs from "fs/promises";
 
-export const B_URL = "http://192.168.1.12:5000";
+export const B_URL = process.env.SERVER;
+
+if (!B_URL) throw new Error("Nestkeep server url not provided");
 
 export interface ReadInfo {
   path: string;
