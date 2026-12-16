@@ -97,23 +97,20 @@ async function main() {
 
   const dir = await read_dir_json();
 
-  log({ message: "Backup creation started", type: "suc" });
-  console.log("Backup creation started");
+  await log({ message: "Backup creation started", type: "suc" });
 
   const batchSize = 3;
 
+  const start = Date.now();
   for (let i = 0; i < dir.directory.length; i += batchSize) {
-    const start = Date.now();
-
     const batch = dir.directory.slice(i, i + batchSize);
 
     await Promise.allSettled(batch.map((dir_info) => read_path(dir_info)));
-
-    console.log(`End: ${(Date.now() - start) / 1000}s`);
   }
+  console.log(`Total time taken: ${(Date.now() - start) / 1000}s`);
 
-  log({ message: "Backup creation finished", type: "suc" });
-  console.log("Backup creation finished");
+  await log({ message: "Backup creation finished", type: "suc" });
+  process.exit(0);
 }
 
 main();
