@@ -33,7 +33,7 @@ export async function log(message: LogMsg) {
 }
 
 export async function read_dir_json(): Promise<Dir> {
-  const pth = new URL("./dir.json", import.meta.url);
+  const pth = new URL("../dir.json", import.meta.url);
   const json = await fs.readFile(pth, { encoding: "utf-8" });
   return JSON.parse(json) as Dir;
 }
