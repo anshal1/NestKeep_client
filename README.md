@@ -40,6 +40,7 @@ NestKeep Client communicates with a NestKeep Server to determine which files nee
 ## Configuration
 
 NestKeep Client uses a directory configuration file to define which paths should be backed up.
+Add dir.json in the root of the project
 
 Example configuration:
 
@@ -71,8 +72,8 @@ Example configuration:
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/nestkeep-client.git
-cd nestkeep-client
+git clone https://github.com/anshal1/NestKeep_client
+cd NestKeep_client
 ```
 
 Install dependencies:
