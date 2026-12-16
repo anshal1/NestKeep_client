@@ -6,10 +6,16 @@
       "is_dir": true
     },
     {
-      "path": "/home/n_anshal/pitch/",
-      "ignore": ["node_modules"],
+      "path": "/home/n_anshal/projects/",
+      "ignore": ["node_modules/", "target/", ".venv/"],
       "is_dir": true
-    }
+    },
+    {
+      "path": "/home/n_anshal/Pictures/wallpapers/",
+      "ignore": [],
+      "is_dir": true
+    },
+    { "path": "/home/n_anshal/.oh-my-zsh/", "ignore": [], "is_dir": true }
   ],
   "message": "Provide absolute paths"
 }

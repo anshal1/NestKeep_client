@@ -47,7 +47,6 @@ export async function upload_buffer(buffer: Buffer, absolute_path: string) {
         body: buffer,
       },
     );
-    console.log(data.status);
     const res = (await data.json()) as UploadBuffer;
     if (res.error) {
       throw new Error(res.error);
@@ -58,4 +57,26 @@ export async function upload_buffer(buffer: Buffer, absolute_path: string) {
       `Unable to create backup for ${absolute_path}\n Message: ${(err as Error).message}`,
     );
   }
+}
+
+export async function ping() {
+  try {
+    const data = await fetch(`${B_URL}/ping`);
+    if (data.status !== 200) throw new Error("Backup server is not running");
+    const res = (await data.json()) as { running: boolean };
+    return res.running;
+  } catch (err) {
+    log({
+      message: (err as Error).message,
+      type: "err",
+    });
+    return false;
+  }
+}
+export async function send_upload_complete_msg(absolute_path: string) {
+  const data = await fetch(
+    `${B_URL}/upload-complete/${encodeURIComponent(absolute_path)}`,
+  );
+
+  return data.status;
 }
