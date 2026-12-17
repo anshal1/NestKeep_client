@@ -10,10 +10,10 @@ import {
   upload_buffer,
 } from "./fetch.js";
 import {
-  create_current_head,
   is_backup_required,
   log,
   read_dir_json,
+  update_current_head,
   type ReadInfo,
 } from "./utils.js";
 
@@ -101,8 +101,6 @@ async function main() {
     throw new Error("Backup server is not running");
   }
 
-  await create_current_head();
-
   const is_required = await is_backup_required();
   if (!is_required.required) {
     log({
@@ -126,6 +124,7 @@ async function main() {
   console.log(`Total time taken: ${(Date.now() - start) / 1000}s`);
 
   await log({ message: "Backup creation finished", type: "log" });
+  await update_current_head(Date.now());
   process.exit(0);
 }
 

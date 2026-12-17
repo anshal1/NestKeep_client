@@ -49,6 +49,7 @@ export async function create_current_head() {
   if (!existsSync(head)) {
     const date_now = Date.now();
     writeFileSync(head, date_now.toString());
+    return { required: true, last_backup_date: date_now };
   }
 }
 
@@ -59,6 +60,8 @@ export async function update_current_head(updated_date: number) {
 }
 
 export async function is_backup_required(interval_between_backup = 7) {
+  const create = await create_current_head();
+  if (create) return create;
   // 7 days
   const date = readFileSync(head, { encoding: "utf-8" });
   const new_date = new Date(Number(date)).getTime();
