@@ -9,12 +9,18 @@ import {
   send_upload_complete_msg,
   upload_buffer,
 } from "./fetch.js";
-import { log, read_dir_json, type ReadInfo } from "./utils.js";
+import {
+  create_current_head,
+  is_backup_required,
+  log,
+  read_dir_json,
+  type ReadInfo,
+} from "./utils.js";
 
 async function read_file(absolute_path: string) {
   try {
     return new Promise(async (resolve) => {
-      log({ message: `Reading file ${absolute_path}`, type: "suc" });
+      log({ message: `Reading file ${absolute_path}`, type: "log" });
       const readStream = stream.createReadStream(absolute_path, {
         highWaterMark: 1024 * 1024 * 50, // 50 mb
       });
@@ -26,7 +32,7 @@ async function read_file(absolute_path: string) {
 
       readStream.on("end", async () => {
         const success = await send_upload_complete_msg(absolute_path);
-        log({ message: `Finished reading file ${absolute_path}`, type: "suc" });
+        log({ message: `Finished reading file ${absolute_path}`, type: "log" });
         if (success === 200) {
           log({ message: `Backup created for ${absolute_path}`, type: "suc" });
         } else {
@@ -95,9 +101,19 @@ async function main() {
     throw new Error("Backup server is not running");
   }
 
+  await create_current_head();
+
+  const is_required = await is_backup_required();
+  if (!is_required.required) {
+    log({
+      message: `Backup not requred, Last backup was created at ${new Date(is_required.last_backup_date).toLocaleDateString()}`,
+      type: "log",
+    });
+    process.exit(0);
+  }
   const dir = await read_dir_json();
 
-  await log({ message: "Backup creation started", type: "suc" });
+  await log({ message: "Backup creation started", type: "log" });
 
   const batchSize = 3;
 
@@ -109,7 +125,7 @@ async function main() {
   }
   console.log(`Total time taken: ${(Date.now() - start) / 1000}s`);
 
-  await log({ message: "Backup creation finished", type: "suc" });
+  await log({ message: "Backup creation finished", type: "log" });
   process.exit(0);
 }
 
