@@ -1,21 +1,19 @@
-import "dotenv/config";
 import path from "path";
+import { config } from "dotenv";
+import { dirname } from "path";
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+config({ path: path.join(__dirname, "../.env") });
 
 import fs from "fs/promises";
 import stream from "fs";
-import {
-  check_last_updated,
-  ping,
-  send_upload_complete_msg,
-  upload_buffer,
-} from "./fetch.js";
-import {
-  is_backup_required,
-  log,
-  read_dir_json,
-  update_current_head,
-  type ReadInfo,
-} from "./utils.js";
+const { is_backup_required, log, read_dir_json, update_current_head } =
+  await import("./utils.js");
+const { check_last_updated, ping, send_upload_complete_msg, upload_buffer } =
+  await import("./fetch.js");
+import type { ReadInfo } from "./utils.js";
 
 async function read_file(absolute_path: string) {
   try {
