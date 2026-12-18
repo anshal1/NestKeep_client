@@ -1,20 +1,24 @@
-import "dotenv/config";
 import path from "path";
+import { config } from "dotenv";
+import { dirname } from "path";
+import { fileURLToPath } from "node:url";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+config({ path: path.join(__dirname, "../.env") });
 
 import fs from "fs/promises";
 import stream from "fs";
-import {
-  check_last_updated,
-  ping,
-  send_upload_complete_msg,
-  upload_buffer,
-} from "./fetch.js";
-import { log, read_dir_json, type ReadInfo } from "./utils.js";
+const { is_backup_required, log, read_dir_json, update_current_head } =
+  await import("./utils.js");
+const { check_last_updated, ping, send_upload_complete_msg, upload_buffer } =
+  await import("./fetch.js");
+import type { ReadInfo } from "./utils.js";
 
 async function read_file(absolute_path: string) {
   try {
     return new Promise(async (resolve) => {
-      log({ message: `Reading file ${absolute_path}`, type: "suc" });
+      log({ message: `Reading file ${absolute_path}`, type: "log" });
       const readStream = stream.createReadStream(absolute_path, {
         highWaterMark: 1024 * 1024 * 50, // 50 mb
       });
@@ -26,7 +30,7 @@ async function read_file(absolute_path: string) {
 
       readStream.on("end", async () => {
         const success = await send_upload_complete_msg(absolute_path);
-        log({ message: `Finished reading file ${absolute_path}`, type: "suc" });
+        log({ message: `Finished reading file ${absolute_path}`, type: "log" });
         if (success === 200) {
           log({ message: `Backup created for ${absolute_path}`, type: "suc" });
         } else {
@@ -95,9 +99,17 @@ async function main() {
     throw new Error("Backup server is not running");
   }
 
+  const is_required = await is_backup_required();
+  if (!is_required.required) {
+    log({
+      message: `Backup not requred, Last backup was created at ${new Date(is_required.last_backup_date).toLocaleDateString()}`,
+      type: "log",
+    });
+    return;
+  }
   const dir = await read_dir_json();
 
-  await log({ message: "Backup creation started", type: "suc" });
+  await log({ message: "Backup creation started", type: "log" });
 
   const batchSize = 3;
 
@@ -109,8 +121,8 @@ async function main() {
   }
   console.log(`Total time taken: ${(Date.now() - start) / 1000}s`);
 
-  await log({ message: "Backup creation finished", type: "suc" });
-  process.exit(0);
+  await log({ message: "Backup creation finished", type: "log" });
+  await update_current_head(Date.now());
 }
 
 main();
