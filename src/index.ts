@@ -105,7 +105,7 @@ async function main() {
       message: `Backup not requred, Last backup was created at ${new Date(is_required.last_backup_date).toLocaleDateString()}`,
       type: "log",
     });
-    process.exit(0);
+    return;
   }
   const dir = await read_dir_json();
 
@@ -123,7 +123,6 @@ async function main() {
 
   await log({ message: "Backup creation finished", type: "log" });
   await update_current_head(Date.now());
-  process.exit(0);
 }
 
 main();
