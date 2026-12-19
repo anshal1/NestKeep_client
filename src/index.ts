@@ -94,11 +94,20 @@ async function read_path(dir_info: ReadInfo) {
     }
   }
 }
+
+async function retry_ping(no_of_retry: number) {
+  for (let i = 0; i < no_of_retry; i++) {
+    const pinged = await ping();
+    if (pinged) return true;
+  }
+  return false;
+}
+
 async function main() {
-  if (!(await ping())) {
+  const is_server_running = await retry_ping(5);
+  if (!is_server_running) {
     throw new Error("Backup server is not running");
   }
-
   const is_required = await is_backup_required();
   if (!is_required.required) {
     log({
