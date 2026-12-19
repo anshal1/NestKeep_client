@@ -15,6 +15,9 @@ It is designed to work with your own home server, giving you control over where 
 - **Chunked Uploads:** Reads and uploads files as streams in chunks rather than loading entire files into memory.
 - **Self-Hosted:** Sends backups directly to your own NestKeep Server.
 - **Lightweight:** Built with Node.js and TypeScript.
+- **Retry Logic:** Implements retries for ping requests to ensure connectivity before backup operations.
+- **Backup Interval Configuration:** Set backup frequency via environment variable (e.g., `BACKUP_INTERVAL`) to define the minimum time between backups.
+- **Timestamp Persistence:** Uses `head.txt` to store the timestamp of the last successful backup, comparing it with the current time to trigger backups only when the interval has elapsed.
 
 ## Related Repository
 
@@ -24,7 +27,7 @@ It is designed to work with your own home server, giving you control over where 
 
 NestKeep Client communicates with a NestKeep Server to determine which files need backing up.
 
-1. **Server Check:** Checks whether the NestKeep Server is running.
+1. **Server Check:** Pings the NestKeep Server up to 5 times to confirm it is running.
 2. **Directory Scanning:** Reads configured directories and recursively scans their contents.
 3. **Change Detection:** Sends each file's absolute path and last modification timestamp to the server.
 4. **Upload Decision:** The server determines whether the file needs to be uploaded.
@@ -86,6 +89,11 @@ npm install
 
 Make sure your [NestKeep Server](https://github.com/anshal1/NestKeep_server) is running and accessible to the client.
 
+Set the following environment variables (or create a `.env` file in the project root):
+
+- `SERVER`: URL of the NestKeep Server (e.g., `http://localhost:3000`).
+- `BACKUP_INTERVAL`: Minimum number of days between backups (default: `7`).
+
 Start the client:
 
 ```bash
@@ -96,8 +104,7 @@ The client will scan the configured paths and upload files that require backing 
 
 ## Backup Scheduling
 
-It is recommended to run NestKeep Client as a **cron job** with a suitable interval between backup executions.
-Avoid scheduling overlapping backup executions, as multiple simultaneous runs may interfere with file uploads.
+Set the `BACKUP_INTERVAL` environment variable to define the minimum time between backups (e.g., `export BACKUP_INTERVAL=7` for a 7-day interval). The client stores the timestamp of the last successful backup in `head.txt` (in the project root) and only triggers a new backup when the elapsed time since the last backup meets or exceeds this interval. At startup, the client checks whether a backup is required based on this interval and the last backup date stored in `head.txt`. It is still recommended to run NestKeep Client as a **cron job** with a suitable interval, ensuring that overlapping executions are avoided.
 
 ## Architecture
 
