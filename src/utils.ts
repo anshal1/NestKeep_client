@@ -11,6 +11,8 @@ export const B_URL = process.env.SERVER;
 
 if (!B_URL) throw new Error("Nestkeep server url not provided");
 
+const interval_between_backup = Number(process.env.BACKUP_INTERVAL ?? 7);
+
 export interface ReadInfo {
   path: string;
   ignore: string[];
@@ -59,7 +61,7 @@ export async function update_current_head(updated_date: number) {
   writeFileSync(head, updated_date.toString());
 }
 
-export async function is_backup_required(interval_between_backup = 7) {
+export async function is_backup_required() {
   const create = await create_current_head();
   if (create) return create;
   // 7 days
